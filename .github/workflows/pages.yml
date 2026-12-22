@@ -32,3 +32,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Submit sitemap URLs to IndexNow
+        run: |
+          # Public IndexNow verification key = the 32-hex .txt key file at the site root
+          KEY=$(basename "$(ls [0-9a-f]*.txt | grep -E "^[0-9a-f]{32}\.txt$" | head -1)" .txt)
+          echo "IndexNow key file: ${KEY}.txt"
+          # Give GitHub Pages a moment to serve the freshly deployed files
+          sleep 20
+          URLS=$(grep -oP '(?<=<loc>)[^<]+' sitemap.xml | jq -R . | jq -s .)
+          PAYLOAD=$(jq -n --arg key "$KEY" --argjson urls "$URLS" '{host:"pumpstreams.com", key:$key, keyLocation:("https://pumpstreams.com/" + $key + ".txt"), urlList:$urls}')
+          echo "$PAYLOAD"
+          STATUS=$(curl -sS -o /tmp/indexnow.out -w '%{http_code}' -X POST 'https://api.indexnow.org/indexnow' -H 'Content-Type: application/json; charset=utf-8' --data "$PAYLOAD" || echo "curl-error")
+          echo "IndexNow HTTP status: $STATUS"
+          cat /tmp/indexnow.out || true
+          exit 0
