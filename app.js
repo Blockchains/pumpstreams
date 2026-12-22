@@ -326,11 +326,48 @@
     });
   }
 
+  let isMutedAutoplay = false;
+
   function removeUnlockListeners() {
-    window.removeEventListener("pointerdown", handleGlobalUnlock, true);
+    window.removeEventListener("touchend", handleGlobalUnlock, true);
     window.removeEventListener("click", handleGlobalUnlock, true);
-    window.removeEventListener("touchstart", handleGlobalUnlock, true);
+    window.removeEventListener("pointerup", handleGlobalUnlock, true);
     window.removeEventListener("keydown", handleGlobalUnlock, true);
+  }
+
+  function unlockWithSound() {
+    if (!anthemAudio || userExplicitlyPaused) return;
+    isMuted = false;
+    ensureAudioGraph();
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    anthemAudio.muted = false;
+    anthemAudio.volume = Math.max(0, Math.min(1, masterVol));
+    if (mediaGain) mediaGain.gain.value = masterVol;
+    if (synthGain) synthGain.gain.value = masterVol * 0.48;
+    const p = anthemAudio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        if (!anthemAudio.muted && !anthemAudio.paused) {
+          isPlaying = true;
+          isMutedAutoplay = false;
+          waitingForUnlock = false;
+          removeUnlockListeners();
+          applyVolume();
+          syncAudioUI();
+        }
+      }).catch(() => {
+        // Keep unlock listeners armed until a qualifying user gesture succeeds
+      });
+    } else if (!anthemAudio.muted && !anthemAudio.paused) {
+      isPlaying = true;
+      isMutedAutoplay = false;
+      waitingForUnlock = false;
+      removeUnlockListeners();
+      applyVolume();
+      syncAudioUI();
+    }
   }
 
   function handleGlobalUnlock(e) {
@@ -338,21 +375,18 @@
       removeUnlockListeners();
       return;
     }
-    // If user clicked a dedicated play/pause button, let its own handler start cleanly
-    if (e && e.target && e.target.closest && e.target.closest("#deckPlayBtn, #heroPlayBtn, #navAudioBtn, #barPlayBtn")) {
+    if (e && e.target && e.target.closest && e.target.closest("#deckPlayBtn, #heroPlayBtn, #navAudioBtn, #barPlayBtn, #deckMuteBtn, #barMuteBtn")) {
       return;
     }
-    removeUnlockListeners();
-    waitingForUnlock = false;
-    startPlayback(false);
+    unlockWithSound();
   }
 
   function armGlobalUnlock() {
     waitingForUnlock = true;
     syncAudioUI();
-    window.addEventListener("pointerdown", handleGlobalUnlock, { capture: true, passive: true });
+    window.addEventListener("touchend", handleGlobalUnlock, { capture: true, passive: true });
     window.addEventListener("click", handleGlobalUnlock, { capture: true, passive: true });
-    window.addEventListener("touchstart", handleGlobalUnlock, { capture: true, passive: true });
+    window.addEventListener("pointerup", handleGlobalUnlock, { capture: true, passive: true });
     window.addEventListener("keydown", handleGlobalUnlock, { capture: true });
   }
 
@@ -364,27 +398,50 @@
     if (currentTrackKey === "anthem") {
       if (!anthemAudio) return;
       ensureAudioGraph();
-      applyVolume();
+      if (!isAutoAttempt) isMuted = false;
+      anthemAudio.muted = isMuted;
+      anthemAudio.volume = isMuted ? 0 : Math.max(0, Math.min(1, masterVol));
+      if (mediaGain) mediaGain.gain.value = isMuted ? 0 : masterVol;
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
       const playPromise = anthemAudio.play();
       if (playPromise && typeof playPromise.then === "function") {
         playPromise.then(() => {
-          isPlaying = true;
-          waitingForUnlock = false;
-          removeUnlockListeners();
-          if (audioCtx && audioCtx.state === "suspended") {
-            audioCtx.resume().catch(() => {});
+          if (!anthemAudio.muted && !anthemAudio.paused) {
+            isPlaying = true;
+            isMutedAutoplay = false;
+            waitingForUnlock = false;
+            removeUnlockListeners();
+            applyVolume();
+            syncAudioUI();
           }
-          syncAudioUI();
         }).catch(() => {
-          isPlaying = false;
           if (isAutoAttempt) {
-            armGlobalUnlock();
+            // Browser blocked unmuted autoplay: immediately roll muted autoplay so the waveform & track run live!
+            isMutedAutoplay = true;
+            anthemAudio.muted = true;
+            const mp = anthemAudio.play();
+            if (mp && typeof mp.then === "function") {
+              mp.then(() => {
+                isPlaying = false;
+                armGlobalUnlock();
+              }).catch(() => {
+                isPlaying = false;
+                armGlobalUnlock();
+              });
+            } else {
+              isPlaying = false;
+              armGlobalUnlock();
+            }
           } else {
+            isPlaying = false;
             syncAudioUI();
           }
         });
       } else {
-        isPlaying = !anthemAudio.paused;
+        isPlaying = !anthemAudio.paused && !anthemAudio.muted;
+        isMutedAutoplay = false;
         waitingForUnlock = false;
         removeUnlockListeners();
         syncAudioUI();
@@ -418,6 +475,10 @@
   }
 
   function togglePlayback() {
+    if (waitingForUnlock || isMutedAutoplay) {
+      unlockWithSound();
+      return;
+    }
     if (isPlaying) {
       stopPlayback();
     } else {
@@ -463,6 +524,10 @@
   [deckMuteBtn, barMuteBtn].forEach(btn => {
     if (!btn) return;
     btn.addEventListener("click", () => {
+      if (waitingForUnlock || isMutedAutoplay) {
+        unlockWithSound();
+        return;
+      }
       isMuted = !isMuted;
       applyVolume();
     });
@@ -875,11 +940,18 @@
     }
   }
 
-  // Initialize volume, UI, 60fps visualizer, and attempt pop-autoplay on load!
+  // Initialize volume, UI, 60fps visualizer, and attempt pop-autoplay on load + pageshow!
   applyVolume();
   syncAudioUI();
   requestAnimationFrame(drawAllVisualizers);
   startPlayback(true);
+  ["load", "pageshow"].forEach(evt => {
+    window.addEventListener(evt, () => {
+      if (!isPlaying && !userExplicitlyPaused && currentTrackKey === "anthem") {
+        startPlayback(true);
+      }
+    });
+  });
 
   // 4. 7-DAY PUMP WEEK LIVE COUNTDOWN
   const CYCLE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -1198,83 +1270,3 @@
     memeCtx.fillStyle = "#FFFFFF";
     memeCtx.font = "800 42px \"Space Grotesk\", sans-serif";
     wrapCanvasText(memeCtx, vals.title.toUpperCase(), 52, 466, W - 104, 48, 2);
-    memeCtx.fillStyle = "#B9BED8";
-    memeCtx.font = "600 24px \"Space Grotesk\", sans-serif";
-    memeCtx.fillText("BY " + vals.artist.toUpperCase(), 52, 548);
-    memeCtx.fillStyle = "rgba(255, 255, 255, 0.06)";
-    memeCtx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-    memeCtx.lineWidth = 2;
-    memeCtx.beginPath();
-    memeCtx.roundRect(52, 578, W - 104, 92, 16);
-    memeCtx.fill();
-    memeCtx.stroke();
-    memeCtx.fillStyle = pal.primary;
-    memeCtx.font = "700 20px \"JetBrains Mono\", monospace";
-    wrapCanvasText(memeCtx, "“" + vals.chant.toUpperCase() + "”", 72, 616, W - 144, 28, 2);
-  }
-
-  [trackTitleInput, artistNameInput, chantInput].forEach(inp => {
-    if (inp) inp.addEventListener("input", drawMemeCard);
-  });
-
-  document.querySelectorAll(".palette-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      activePalette = btn.dataset.palette || "lime";
-      document.querySelectorAll(".palette-btn").forEach(b => b.classList.toggle("active", b === btn));
-      drawMemeCard();
-    });
-  });
-
-  if (downloadMemeBtn && memeCanvas) {
-    downloadMemeBtn.addEventListener("click", () => {
-      const vals = getStudioValues();
-      const link = document.createElement("a");
-      link.download = vals.ticker.replace("$", "").toLowerCase() + "-pumpstreams-meme-card.png";
-      link.href = memeCanvas.toDataURL("image/png");
-      link.click();
-      showToast("Downloaded " + vals.ticker + " PNG Meme Card!");
-    });
-  }
-
-  if (copyStudioChantBtn) {
-    copyStudioChantBtn.addEventListener("click", () => {
-      const vals = getStudioValues();
-      copyText(vals.ticker + " — " + vals.chant + " | pumpstreams.com", "Copied " + vals.ticker + " chant!");
-    });
-  }
-
-  if (studioForm) {
-    studioForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const vals = getStudioValues();
-      if (!vals.rawTitle || !vals.rawArtist) {
-        if (studioStatus) studioStatus.textContent = "Enter both a Track Title and Indie Artist to nominate.";
-        showToast("Enter Track Title & Indie Artist first.");
-        return;
-      }
-      const newTrack = {
-        id: "scout-" + Date.now(),
-        title: vals.rawTitle,
-        artist: vals.rawArtist,
-        ticker: vals.ticker,
-        chant: vals.chant,
-        votes: 3500,
-        crowd: 1200,
-        targetStreams: 80000,
-        streams: 24000,
-        riff: [220, 293.66, 329.63, 440, 392, 329.63]
-      };
-      tracks.push(newTrack);
-      saveTracks(tracks);
-      renderLeaderboard(newTrack.id);
-      if (studioStatus) {
-        studioStatus.textContent = "Nominated " + vals.ticker + " (" + vals.rawTitle + ") to the Pump Week Leaderboard!";
-      }
-      showToast(vals.ticker + " added to Pump Week Leaderboard!");
-      const lbSec = document.getElementById("leaderboard");
-      if (lbSec) lbSec.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-  }
-
-  drawMemeCard();
-})();
