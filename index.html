@@ -174,25 +174,30 @@
             </div>
           </div>
 
-          <div class="visualizer-frame">
-            <canvas id="visualizerCanvas" width="600" height="260" aria-label="Live audio frequency visualizer"></canvas>
+          <div class="visualizer-frame" id="visualizerFrame">
+            <canvas id="visualizerCanvas" width="640" height="240" aria-label="Interactive audio-reactive soundwave and frequency visualizer"></canvas>
             <div class="visualizer-overlay">
-              <span class="viz-track-name" id="deckGrooveTitle">ACID BASSLINE · 128 BPM</span>
-              <span class="viz-chip">WEB AUDIO SYNTH</span>
+              <span class="viz-track-name" id="deckGrooveTitle">PUMP UP THE MUSIC · OFFICIAL ANTHEM</span>
+              <span class="viz-chip" id="deckModeChip">128 BPM · MP3</span>
             </div>
+            <div class="visualizer-hint" id="vizHint">MOVE FOR NEON RIPPLES · CLICK WAVE TO SCRUB</div>
           </div>
 
-          <div class="groove-selector" role="group" aria-label="Select pumping groove">
-            <button type="button" class="groove-btn active" data-groove="acid">
-              <span class="g-bpm">128 BPM</span>
+          <div class="groove-selector" role="group" aria-label="Select pumping track or synth groove">
+            <button type="button" class="groove-btn active" data-groove="anthem">
+              <span class="g-bpm">128 BPM · ANTHEM</span>
+              <span class="g-name">Pump Up The Music</span>
+            </button>
+            <button type="button" class="groove-btn" data-groove="acid">
+              <span class="g-bpm">128 BPM · SYNTH</span>
               <span class="g-name">Acid Bassline</span>
             </button>
             <button type="button" class="groove-btn" data-groove="rave">
-              <span class="g-bpm">136 BPM</span>
+              <span class="g-bpm">136 BPM · SYNTH</span>
               <span class="g-name">Rave Synth</span>
             </button>
             <button type="button" class="groove-btn" data-groove="electro">
-              <span class="g-bpm">122 BPM</span>
+              <span class="g-bpm">122 BPM · SYNTH</span>
               <span class="g-name">Indie Electro</span>
             </button>
           </div>
@@ -517,6 +522,57 @@
       </div>
     </div>
   </footer>
+
+  <!-- Hidden Official Anthem Audio Element -->
+  <audio id="anthemAudio" src="./assets/pump-up-the-music.mp3" preload="auto" loop playsinline></audio>
+
+  <!-- Sticky Bottom Interactive Music Bar -->
+  <div class="music-bar" id="musicBar" role="region" aria-label="PumpStreams Interactive Music Bar">
+    <button type="button" class="unlock-pill" id="unlockSoundPill" hidden>
+      <span class="unlock-dot" aria-hidden="true"></span>
+      <span>🔊 TAP ANYWHERE TO UNLOCK SOUND · PUMP UP THE MUSIC</span>
+    </button>
+
+    <div class="music-bar-inner">
+      <div class="bar-left">
+        <button type="button" class="bar-play-btn" id="barPlayBtn" aria-label="Play or pause music" aria-pressed="false">
+          <span id="barPlayIcon">▶</span>
+        </button>
+
+        <div class="bar-track-info">
+          <div class="bar-title-row">
+            <span class="bar-track-title" id="barTrackTitle">PUMP UP THE MUSIC</span>
+            <span class="bar-bpm-pill" id="barBpmPill">128 BPM</span>
+          </div>
+          <div class="bar-sub-row">
+            <canvas id="barEqCanvas" width="96" height="24" aria-hidden="true"></canvas>
+            <span class="bar-track-sub" id="barTrackSub">Official Anthem</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bar-center">
+        <div class="bar-wave-wrap" id="barWaveWrap" title="Click or drag to scrub track">
+          <canvas id="barWaveCanvas" width="360" height="36" aria-label="Interactive animated waveform progress bar"></canvas>
+        </div>
+        <span class="bar-time" id="barTimeReadout">0:00 / 0:30</span>
+      </div>
+
+      <div class="bar-right">
+        <div class="bar-switcher" role="group" aria-label="Quick track switcher">
+          <button type="button" class="bar-chip active" data-groove="anthem">Anthem</button>
+          <button type="button" class="bar-chip" data-groove="acid">Acid</button>
+          <button type="button" class="bar-chip" data-groove="rave">Rave</button>
+          <button type="button" class="bar-chip" data-groove="electro">Indie</button>
+        </div>
+
+        <div class="bar-vol-wrap">
+          <button type="button" class="btn-icon-only bar-mute-btn" id="barMuteBtn" aria-label="Toggle mute" aria-pressed="false">🔊</button>
+          <input type="range" id="barVolume" min="0" max="100" value="80" aria-label="Music bar volume">
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Toast notification -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
