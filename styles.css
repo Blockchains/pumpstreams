@@ -2098,7 +2098,7 @@ button, input {
 }
 
 .unlock-pill {
-  bottom: calc(100% + 26px);
+  bottom: calc(100% + 32px);
 }
 
 .btn-audio-nav {
@@ -2129,7 +2129,7 @@ button, input {
     padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
   }
   .unlock-pill {
-    bottom: calc(100% + 26px);
+    bottom: calc(100% + 32px);
   }
 }
 
