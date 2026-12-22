@@ -1,284 +1,4 @@
-(() => {
-  "use strict";
-
-  // 1. NEVER-RESETTING VISITOR COUNTER (localStorage, no database)
-  const VISIT_KEY = "pumpstreams_visits_v1";
-  const visitEl = document.getElementById("visitCount");
-  try {
-    const prev = parseInt(localStorage.getItem(VISIT_KEY) || "0", 10);
-    const next = (Number.isFinite(prev) && prev > 0 ? prev : 0) + 1;
-    localStorage.setItem(VISIT_KEY, String(next));
-    if (visitEl) visitEl.textContent = next.toLocaleString();
-  } catch {
-    if (visitEl) visitEl.textContent = "1";
-  }
-
-  // 2. TOAST HELPER
-  const toastEl = document.getElementById("toast");
-  let toastTimer = null;
-  function showToast(msg) {
-    if (!toastEl) return;
-    toastEl.textContent = msg;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
-  }
-
-  // 3. PUMP UP THE MUSIC ANTHEM + WEB AUDIO SYNTH + POP-AUTOPLAY + 3-LAYER VISUALIZER
-  const TRACKS_META = {
-    anthem: {
-      title: "PUMP UP THE MUSIC",
-      deckTitle: "PUMP UP THE MUSIC · OFFICIAL ANTHEM",
-      sub: "Official Anthem",
-      chip: "128 BPM · MP3",
-      bpm: 128,
-      type: "mp3"
-    },
-    acid: {
-      title: "ACID BASSLINE",
-      deckTitle: "ACID BASSLINE · 128 BPM",
-      sub: "Web Audio Synth",
-      chip: "128 BPM · SYNTH",
-      bpm: 128,
-      type: "synth",
-      bass: [55, 55, 0, 55, 65.41, 0, 73.42, 55, 55, 0, 82.41, 73.42, 65.41, 0, 55, 49],
-      arp:  [220, 0, 261.63, 329.63, 0, 293.66, 261.63, 0, 220, 329.63, 0, 392, 329.63, 0, 293.66, 261.63],
-      wave: "sawtooth",
-      cutoff: 1300
-    },
-    rave: {
-      title: "RAVE SYNTH",
-      deckTitle: "RAVE SYNTH · 136 BPM",
-      sub: "Web Audio Synth",
-      chip: "136 BPM · SYNTH",
-      bpm: 136,
-      type: "synth",
-      bass: [61.74, 0, 61.74, 61.74, 73.42, 0, 82.41, 0, 61.74, 0, 92.5, 82.41, 73.42, 61.74, 0, 55],
-      arp:  [246.94, 293.66, 369.99, 493.88, 369.99, 293.66, 440, 369.99, 246.94, 369.99, 493.88, 587.33, 493.88, 369.99, 329.63, 293.66],
-      wave: "sawtooth",
-      cutoff: 1850
-    },
-    electro: {
-      title: "INDIE ELECTRO",
-      deckTitle: "INDIE ELECTRO · 122 BPM",
-      sub: "Web Audio Synth",
-      chip: "122 BPM · SYNTH",
-      bpm: 122,
-      type: "synth",
-      bass: [49, 0, 49, 0, 65.41, 0, 73.42, 65.41, 55, 0, 55, 0, 73.42, 0, 65.41, 55],
-      arp:  [196, 246.94, 293.66, 0, 329.63, 293.66, 246.94, 0, 220, 261.63, 329.63, 0, 392, 329.63, 293.66, 246.94],
-      wave: "square",
-      cutoff: 1050
-    }
-  };
-
-  const anthemAudio = document.getElementById("anthemAudio");
-  const deckPlayBtn = document.getElementById("deckPlayBtn");
-  const deckPlayIcon = document.getElementById("deckPlayIcon");
-  const deckPlayLabel = document.getElementById("deckPlayLabel");
-  const heroPlayBtn = document.getElementById("heroPlayBtn");
-  const heroPlayIcon = document.getElementById("heroPlayIcon");
-  const heroPlayText = document.getElementById("heroPlayText");
-  const navAudioBtn = document.getElementById("navAudioBtn");
-  const navAudioLabel = document.getElementById("navAudioLabel");
-  const deckStatusBadge = document.getElementById("deckStatusBadge");
-  const deckStatusText = document.getElementById("deckStatusText");
-  const deckBpmReadout = document.getElementById("deckBpmReadout");
-  const deckGrooveTitle = document.getElementById("deckGrooveTitle");
-  const deckModeChip = document.getElementById("deckModeChip");
-  const deckVolume = document.getElementById("deckVolume");
-  const deckMuteBtn = document.getElementById("deckMuteBtn");
-  const stepLeds = Array.from(document.querySelectorAll("#stepLeds span"));
-
-  // Sticky Music Bar elements
-  const musicBar = document.getElementById("musicBar");
-  const unlockSoundPill = document.getElementById("unlockSoundPill");
-  const barPlayBtn = document.getElementById("barPlayBtn");
-  const barPlayIcon = document.getElementById("barPlayIcon");
-  const barTrackTitle = document.getElementById("barTrackTitle");
-  const barBpmPill = document.getElementById("barBpmPill");
-  const barTrackSub = document.getElementById("barTrackSub");
-  const barTimeReadout = document.getElementById("barTimeReadout");
-  const barWaveWrap = document.getElementById("barWaveWrap");
-  const barWaveCanvas = document.getElementById("barWaveCanvas");
-  const barWaveCtx = barWaveCanvas ? barWaveCanvas.getContext("2d") : null;
-  const barEqCanvas = document.getElementById("barEqCanvas");
-  const barEqCtx = barEqCanvas ? barEqCanvas.getContext("2d") : null;
-  const barMuteBtn = document.getElementById("barMuteBtn");
-  const barVolume = document.getElementById("barVolume");
-
-  let audioCtx = null;
-  let synthGain = null;
-  let mediaGain = null;
-  let mediaSourceNode = null;
-  let analyser = null;
-  let freqData = null;
-  let timeData = null;
-
-  let currentTrackKey = "anthem";
-  let isPlaying = false;
-  let waitingForUnlock = false;
-  let userExplicitlyPaused = false;
-  let isMuted = false;
-  let masterVol = 0.80;
-  let stepIndex = 0;
-  let stepTimer = null;
-  let shockwaveEnergy = 0;
-
-  function applyVolume() {
-    const v = isMuted ? 0 : masterVol;
-    if (anthemAudio) {
-      anthemAudio.muted = isMuted;
-      anthemAudio.volume = Math.max(0, Math.min(1, v));
-    }
-    if (mediaGain) mediaGain.gain.value = v;
-    if (synthGain) synthGain.gain.value = v * 0.48;
-    const pct = Math.round(masterVol * 100);
-    if (deckVolume && Number(deckVolume.value) !== pct) deckVolume.value = String(pct);
-    if (barVolume && Number(barVolume.value) !== pct) barVolume.value = String(pct);
-    const icon = isMuted ? "🔇" : "🔊";
-    if (deckMuteBtn) {
-      deckMuteBtn.textContent = icon;
-      deckMuteBtn.setAttribute("aria-pressed", String(isMuted));
-    }
-    if (barMuteBtn) {
-      barMuteBtn.textContent = icon;
-      barMuteBtn.setAttribute("aria-pressed", String(isMuted));
-    }
-  }
-
-  function ensureAudioGraph() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return false;
-      audioCtx = new AC();
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
-      analyser.smoothingTimeConstant = 0.78;
-      freqData = new Uint8Array(analyser.frequencyBinCount);
-      timeData = new Uint8Array(analyser.fftSize);
-
-      synthGain = audioCtx.createGain();
-      mediaGain = audioCtx.createGain();
-      synthGain.connect(analyser);
-      mediaGain.connect(analyser);
-      analyser.connect(audioCtx.destination);
-      applyVolume();
-    }
-    if (anthemAudio && !mediaSourceNode && audioCtx) {
-      try {
-        mediaSourceNode = audioCtx.createMediaElementSource(anthemAudio);
-        mediaSourceNode.connect(mediaGain);
-      } catch {
-        // Fallback: audio element plays directly if MediaElementSource cannot attach
-      }
-    }
-    if (audioCtx && audioCtx.state === "suspended") {
-      audioCtx.resume().catch(() => {});
-    }
-    return true;
-  }
-
-  function triggerKick(time) {
-    if (!audioCtx || !synthGain) return;
-    const osc = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(155, time);
-    osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);
-    g.gain.setValueAtTime(0.95, time);
-    g.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
-    osc.connect(g);
-    g.connect(synthGain);
-    osc.start(time);
-    osc.stop(time + 0.3);
-  }
-
-  function triggerClap(time) {
-    if (!audioCtx || !synthGain) return;
-    const len = Math.floor(audioCtx.sampleRate * 0.12);
-    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    const bp = audioCtx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 1800;
-    bp.Q.value = 1.1;
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(0.45, time);
-    g.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
-    src.connect(bp);
-    bp.connect(g);
-    g.connect(synthGain);
-    src.start(time);
-  }
-
-  function triggerHat(time, open) {
-    if (!audioCtx || !synthGain) return;
-    const dur = open ? 0.14 : 0.045;
-    const len = Math.floor(audioCtx.sampleRate * dur);
-    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
-    const src = audioCtx.createBufferSource();
-    src.buffer = buf;
-    const hp = audioCtx.createBiquadFilter();
-    hp.type = "highpass";
-    hp.frequency.value = 7200;
-    const g = audioCtx.createGain();
-    g.gain.setValueAtTime(open ? 0.2 : 0.13, time);
-    g.gain.exponentialRampToValueAtTime(0.001, time + dur);
-    src.connect(hp);
-    hp.connect(g);
-    g.connect(synthGain);
-    src.start(time);
-  }
-
-  function triggerSynth(time, freq, duration, wave, cutoff, gainLevel) {
-    if (!audioCtx || !synthGain) return;
-    const osc = audioCtx.createOscillator();
-    const filter = audioCtx.createBiquadFilter();
-    const g = audioCtx.createGain();
-    osc.type = wave;
-    osc.frequency.setValueAtTime(freq, time);
-    filter.type = "lowpass";
-    filter.Q.value = 5.5;
-    filter.frequency.setValueAtTime(cutoff * 1.6, time);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(180, cutoff * 0.35), time + duration);
-    g.gain.setValueAtTime(gainLevel, time);
-    g.gain.exponentialRampToValueAtTime(0.001, time + duration);
-    osc.connect(filter);
-    filter.connect(g);
-    g.connect(synthGain);
-    osc.start(time);
-    osc.stop(time + duration + 0.02);
-  }
-
-  function runSynthStep() {
-    if (!isPlaying || !audioCtx || currentTrackKey === "anthem") return;
-    const groove = TRACKS_META[currentTrackKey];
-    if (!groove || groove.type !== "synth") return;
-    const now = audioCtx.currentTime;
-    const s = stepIndex % 16;
-    if (s % 4 === 0) triggerKick(now);
-    if (s === 4 || s === 12) triggerClap(now);
-    if (s % 2 === 1) triggerHat(now, s % 4 === 2);
-    const bassNote = groove.bass[s];
-    if (bassNote > 0) triggerSynth(now, bassNote, 0.16, groove.wave, groove.cutoff, 0.36);
-    const arpNote = groove.arp[s];
-    if (arpNote > 0) triggerSynth(now, arpNote, 0.13, "triangle", 2800, 0.16);
-    stepIndex = (stepIndex + 1) % 16;
-  }
-
-  function formatTime(sec) {
-    if (!Number.isFinite(sec) || sec < 0) return "0:00";
-    const s = Math.floor(sec);
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return m + ":" + String(r).padStart(2, "0");
-  }
+[... earlier output omitted: 281 lines, 10609 characters dropped from the start ...]
 
   function syncAudioUI() {
     const meta = TRACKS_META[currentTrackKey] || TRACKS_META.anthem;
@@ -1270,3 +990,83 @@
     memeCtx.fillStyle = "#FFFFFF";
     memeCtx.font = "800 42px \"Space Grotesk\", sans-serif";
     wrapCanvasText(memeCtx, vals.title.toUpperCase(), 52, 466, W - 104, 48, 2);
+    memeCtx.fillStyle = "#B9BED8";
+    memeCtx.font = "600 24px \"Space Grotesk\", sans-serif";
+    memeCtx.fillText("BY " + vals.artist.toUpperCase(), 52, 548);
+    memeCtx.fillStyle = "rgba(255, 255, 255, 0.06)";
+    memeCtx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    memeCtx.lineWidth = 2;
+    memeCtx.beginPath();
+    memeCtx.roundRect(52, 578, W - 104, 92, 16);
+    memeCtx.fill();
+    memeCtx.stroke();
+    memeCtx.fillStyle = pal.primary;
+    memeCtx.font = "700 20px \"JetBrains Mono\", monospace";
+    wrapCanvasText(memeCtx, "“" + vals.chant.toUpperCase() + "”", 72, 616, W - 144, 28, 2);
+  }
+
+  [trackTitleInput, artistNameInput, chantInput].forEach(inp => {
+    if (inp) inp.addEventListener("input", drawMemeCard);
+  });
+
+  document.querySelectorAll(".palette-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activePalette = btn.dataset.palette || "lime";
+      document.querySelectorAll(".palette-btn").forEach(b => b.classList.toggle("active", b === btn));
+      drawMemeCard();
+    });
+  });
+
+  if (downloadMemeBtn && memeCanvas) {
+    downloadMemeBtn.addEventListener("click", () => {
+      const vals = getStudioValues();
+      const link = document.createElement("a");
+      link.download = vals.ticker.replace("$", "").toLowerCase() + "-pumpstreams-meme-card.png";
+      link.href = memeCanvas.toDataURL("image/png");
+      link.click();
+      showToast("Downloaded " + vals.ticker + " PNG Meme Card!");
+    });
+  }
+
+  if (copyStudioChantBtn) {
+    copyStudioChantBtn.addEventListener("click", () => {
+      const vals = getStudioValues();
+      copyText(vals.ticker + " — " + vals.chant + " | pumpstreams.com", "Copied " + vals.ticker + " chant!");
+    });
+  }
+
+  if (studioForm) {
+    studioForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const vals = getStudioValues();
+      if (!vals.rawTitle || !vals.rawArtist) {
+        if (studioStatus) studioStatus.textContent = "Enter both a Track Title and Indie Artist to nominate.";
+        showToast("Enter Track Title & Indie Artist first.");
+        return;
+      }
+      const newTrack = {
+        id: "scout-" + Date.now(),
+        title: vals.rawTitle,
+        artist: vals.rawArtist,
+        ticker: vals.ticker,
+        chant: vals.chant,
+        votes: 3500,
+        crowd: 1200,
+        targetStreams: 80000,
+        streams: 24000,
+        riff: [220, 293.66, 329.63, 440, 392, 329.63]
+      };
+      tracks.push(newTrack);
+      saveTracks(tracks);
+      renderLeaderboard(newTrack.id);
+      if (studioStatus) {
+        studioStatus.textContent = "Nominated " + vals.ticker + " (" + vals.rawTitle + ") to the Pump Week Leaderboard!";
+      }
+      showToast(vals.ticker + " added to Pump Week Leaderboard!");
+      const lbSec = document.getElementById("leaderboard");
+      if (lbSec) lbSec.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  }
+
+  drawMemeCard();
+})();
