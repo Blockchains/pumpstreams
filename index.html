@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PumpStreams — Pump Up The Music. Fans Choose. Indie Wins.</title>
+  <meta name="description" content="Every track gets its own community coin. The crowd votes. The fund backs the artist. PumpStreams is the fan-powered indie music launchpad and Pump Week leaderboard.">
+  <meta name="keywords" content="PumpStreams, indie music, community coin, memecoin, music launchpad, Pump Week, fan voting, indie artists, meme engine">
+  <meta name="theme-color" content="#07070D">
+  <link rel="canonical" href="https://pumpstreams.com/">
+
+  <!-- Favicons -->
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PumpStreams">
+  <meta property="og:title" content="PumpStreams — Pump Up The Music. Fans Choose. Indie Wins.">
+  <meta property="og:description" content="Every track gets its own community coin. The crowd votes. The fund backs the artist.">
+  <meta property="og:url" content="https://pumpstreams.com/">
+  <meta property="og:image" content="https://pumpstreams.com/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PumpStreams — Pump Up The Music. Fans Choose. Indie Wins.">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PumpStreams — Pump Up The Music. Fans Choose. Indie Wins.">
+  <meta name="twitter:description" content="Every track gets its own community coin. The crowd votes. The fund backs the artist.">
+  <meta name="twitter:image" content="https://pumpstreams.com/og-image.png">
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "PumpStreams",
+        "url": "https://pumpstreams.com/",
+        "description": "Every track gets its own community coin. The crowd votes. The fund backs the artist."
+      },
+      {
+        "@type": "Organization",
+        "name": "PumpStreams",
+        "url": "https://pumpstreams.com/",
+        "logo": "https://pumpstreams.com/apple-touch-icon.png"
+      }
+    ]
+  }
+  </script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Background Ambient Rave Stage -->
+  <div class="stage-bg" aria-hidden="true">
+    <div class="glow glow-lime"></div>
+    <div class="glow glow-magenta"></div>
+    <div class="glow glow-violet"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Top Memecoin & Track Ticker -->
+  <div class="ticker-bar" aria-label="Illustrative concept track coins">
+    <div class="ticker-label">
+      <span class="pulse-dot"></span>
+      <span>CONCEPT FEED</span>
+    </div>
+    <div class="ticker-viewport">
+      <div class="ticker-track" id="tickerTrack">
+        <span class="ticker-item"><strong class="t-lime">$REBEL09</strong> 502,672 WK-1</span>
+        <span class="ticker-item"><strong class="t-magenta">$NEONPULSE</strong> PUMP WEEK #1</span>
+        <span class="ticker-item"><strong class="t-violet">$SUBBASS</strong> 1B FIXED SUPPLY</span>
+        <span class="ticker-item"><strong class="t-lime">$STATICLOVE</strong> FAIR LAUNCH</span>
+        <span class="ticker-item"><strong class="t-magenta">$NIGHTDRIVE</strong> CROWD VOTED</span>
+        <span class="ticker-item"><strong class="t-violet">$VELVETBASS</strong> MEME KIT LIVE</span>
+        <span class="ticker-item"><strong class="t-lime">$MIDNIGHTFM</strong> NO PRESALE</span>
+        <!-- Duplicate for seamless loop -->
+        <span class="ticker-item" aria-hidden="true"><strong class="t-lime">$REBEL09</strong> 502,672 WK-1</span>
+        <span class="ticker-item" aria-hidden="true"><strong class="t-magenta">$NEONPULSE</strong> PUMP WEEK #1</span>
+        <span class="ticker-item" aria-hidden="true"><strong class="t-violet">$SUBBASS</strong> 1B FIXED SUPPLY</span>
+        <span class="ticker-item" aria-hidden="true"><strong class="t-lime">$STATICLOVE</strong> FAIR LAUNCH</span>
+        <span class="ticker-item" aria-hidden="true"><strong class="t-magenta">$NIGHTDRIVE</strong> CROWD VOTED</span>
+        <span class="ticker-item" aria-hidden="true"><strong class="t-violet">$VELVETBASS</strong> MEME KIT LIVE</span>
+        <span class="ticker-item" aria-hidden="true"><strong class="t-lime">$MIDNIGHTFM</strong> NO PRESALE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="PumpStreams Home">
+        <span class="brand-icon" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </span>
+        <span class="brand-text">PUMP<span class="accent-lime">STREAMS</span></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary Navigation">
+        <a href="#loop">The Loop</a>
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#roles">Roles</a>
+        <a href="#coin-spec">One Track. One Coin.</a>
+        <a href="#meme-engine">Meme Studio</a>
+      </nav>
+
+      <button type="button" class="btn btn-audio-nav" id="navAudioBtn" aria-pressed="false">
+        <span class="eq-mini" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span id="navAudioLabel">PUMP AUDIO</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-pill">
+            <span class="dot"></span>
+            ONE TRACK · ONE COMMUNITY COIN · PUMP WEEK
+          </div>
+          <h1 class="hero-title">
+            PUMP UP<br>THE <span class="text-gradient">MUSIC.</span>
+          </h1>
+          <p class="hero-subheadline">FANS CHOOSE. INDIE WINS.</p>
+          <p class="hero-lead">
+            Every track gets its own community coin. The crowd votes. The fund backs the artist.
+          </p>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg" id="heroPlayBtn">
+              <span class="btn-icon" id="heroPlayIcon">▶</span>
+              <span id="heroPlayText">DROP THE BEAT</span>
+            </button>
+            <a href="#studio" class="btn btn-outline btn-lg">
+              NOMINATE A TRACK
+            </a>
+          </div>
+
+          <!-- Historical Proof Callout -->
+          <div class="proof-callout" aria-label="Historical chart proof">
+            <div class="proof-year">2009</div>
+            <div class="proof-divider" aria-hidden="true"></div>
+            <div class="proof-stats">
+              <div class="proof-number">502,672 downloads in a week</div>
+              <div class="proof-caption">A fan-made chart rebellion.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Pumping Music Deck & Audio-Reactive Visualizer -->
+        <div class="deck-card" id="musicDeck">
+          <div class="deck-top">
+            <div class="deck-title-group">
+              <span class="live-badge" id="deckStatusBadge">
+                <span class="live-dot"></span>
+                <span id="deckStatusText">DECK READY</span>
+              </span>
+              <span class="deck-bpm" id="deckBpmReadout">128 BPM</span>
+            </div>
+            <div class="deck-step-leds" id="stepLeds" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="visualizer-frame">
+            <canvas id="visualizerCanvas" width="600" height="260" aria-label="Live audio frequency visualizer"></canvas>
+            <div class="visualizer-overlay">
+              <span class="viz-track-name" id="deckGrooveTitle">ACID BASSLINE · 128 BPM</span>
+              <span class="viz-chip">WEB AUDIO SYNTH</span>
+            </div>
+          </div>
+
+          <div class="groove-selector" role="group" aria-label="Select pumping groove">
+            <button type="button" class="groove-btn active" data-groove="acid">
+              <span class="g-bpm">128 BPM</span>
+              <span class="g-name">Acid Bassline</span>
+            </button>
+            <button type="button" class="groove-btn" data-groove="rave">
+              <span class="g-bpm">136 BPM</span>
+              <span class="g-name">Rave Synth</span>
+            </button>
+            <button type="button" class="groove-btn" data-groove="electro">
+              <span class="g-bpm">122 BPM</span>
+              <span class="g-name">Indie Electro</span>
+            </button>
+          </div>
+
+          <div class="deck-controls">
+            <button type="button" class="btn btn-deck-play" id="deckPlayBtn" aria-pressed="false">
+              <span id="deckPlayIcon">▶</span>
+              <span id="deckPlayLabel">PLAY DECK</span>
+            </button>
+
+            <div class="volume-wrap">
+              <button type="button" class="btn-icon-only" id="deckMuteBtn" aria-label="Toggle mute" aria-pressed="false">
+                🔊
+              </button>
+              <input type="range" id="deckVolume" min="0" max="100" value="72" aria-label="Master volume">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: THE LOOP -->
+    <section class="section" id="loop">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">FIVE-STEP ENGINE</span>
+          <h2 class="section-title">THE LOOP</h2>
+        </div>
+
+        <ol class="loop-grid">
+          <li class="loop-card" data-step="01">
+            <div class="loop-num">1. SCOUT</div>
+            <p class="loop-desc">Nominate an indie track</p>
+          </li>
+          <li class="loop-card" data-step="02">
+            <div class="loop-num">2. MINT</div>
+            <p class="loop-desc">Track gets its own coin</p>
+          </li>
+          <li class="loop-card" data-step="03">
+            <div class="loop-num">3. VOTE</div>
+            <p class="loop-desc">Holders pick the winner</p>
+          </li>
+          <li class="loop-card" data-step="04">
+            <div class="loop-num">4. PUMP</div>
+            <p class="loop-desc">Fund backs the artist</p>
+          </li>
+          <li class="loop-card" data-step="05">
+            <div class="loop-num">5. SHOW</div>
+            <p class="loop-desc">Results published</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE PUMP WEEK LEADERBOARD -->
+    <section class="section section-alt" id="leaderboard">
+      <div class="container">
+        <div class="leaderboard-header">
+          <div>
+            <span class="section-kicker">ILLUSTRATIVE CONCEPT BOARD · INTERACTIVE DEMO</span>
+            <h2 class="section-title">PUMP WEEK LEADERBOARD</h2>
+          </div>
+
+          <div class="countdown-box" aria-label="7-day Pump Week countdown">
+            <div class="countdown-label">7-DAY PUMP WEEK CLOCK</div>
+            <div class="countdown-digits" id="countdownClock">
+              <span><strong id="cdDays">06</strong><small>D</small></span>
+              <i>:</i>
+              <span><strong id="cdHours">23</strong><small>H</small></span>
+              <i>:</i>
+              <span><strong id="cdMins">59</strong><small>M</small></span>
+              <i>:</i>
+              <span><strong id="cdSecs">59</strong><small>S</small></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="leaderboard-list" id="leaderboardList" aria-live="polite">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PICK YOUR ROLE -->
+    <section class="section" id="roles">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">FOUR WAYS INTO THE CROWD</span>
+          <h2 class="section-title">PICK YOUR ROLE</h2>
+        </div>
+
+        <div class="roles-grid" role="tablist" aria-label="Pick your role">
+          <button type="button" class="role-card active" role="tab" aria-selected="true" data-role="pumper">
+            <span class="role-tag">01 · AMPLIFY</span>
+            <h3 class="role-name">PUMPER</h3>
+            <p class="role-copy">Stream it. Share it. Spread it.</p>
+          </button>
+
+          <button type="button" class="role-card" role="tab" aria-selected="false" data-role="selector">
+            <span class="role-tag">02 · GOVERN</span>
+            <h3 class="role-name">SELECTOR</h3>
+            <p class="role-copy">Hold the coin. Vote it in.</p>
+          </button>
+
+          <button type="button" class="role-card" role="tab" aria-selected="false" data-role="scout">
+            <span class="role-tag">03 · DISCOVER</span>
+            <h3 class="role-name">SCOUT</h3>
+            <p class="role-copy">Find the artist nobody else has.</p>
+          </button>
+
+          <button type="button" class="role-card" role="tab" aria-selected="false" data-role="artist">
+            <span class="role-tag">04 · HEADLINE</span>
+            <h3 class="role-name">ARTIST</h3>
+            <p class="role-copy">Get a stage you could not buy.</p>
+          </button>
+        </div>
+
+        <div class="role-panel" id="rolePanel">
+          <!-- Interactive role panel rendered by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ONE TRACK. ONE COIN. -->
+    <section class="section section-alt" id="coin-spec">
+      <div class="container">
+        <div class="section-head spec-head">
+          <div>
+            <span class="section-kicker">DESIGN CONCEPT · ILLUSTRATIVE PARAMETERS</span>
+            <h2 class="section-title">ONE TRACK. ONE COIN.</h2>
+          </div>
+          <p class="spec-lead">
+            Every nominated track launches its own meme-ready community coin, so each campaign has its own crowd, name and chant.
+          </p>
+        </div>
+
+        <div class="spec-grid">
+          <article class="spec-card">
+            <div class="spec-key">Name &amp; ticker</div>
+            <p class="spec-val">Track-themed, e.g. <code>$TRACKNAME</code>. Own art, own chant, own meme kit.</p>
+          </article>
+
+          <article class="spec-card">
+            <div class="spec-key">Supply</div>
+            <p class="spec-val">Fixed at launch. Illustrative: <code>1,000,000,000</code>. No hidden minting.</p>
+          </article>
+
+          <article class="spec-card">
+            <div class="spec-key">Launch</div>
+            <p class="spec-val">Fair launch. No team presale. Liquidity locked and disclosed.</p>
+          </article>
+
+          <article class="spec-card">
+            <div class="spec-key">Utility</div>
+            <p class="spec-val">Vote on that track's campaign: visuals, remixes, live shows, playlist pitches.</p>
+          </article>
+
+          <article class="spec-card spec-card-warn">
+            <div class="spec-key">Not included</div>
+            <p class="spec-val">No royalty share. No buyback. No promise of price or return.</p>
+          </article>
+
+          <article class="spec-card">
+            <div class="spec-key">Voting</div>
+            <p class="spec-val">Capped weight per wallet, conflict-of-interest disclosure for artists.</p>
+          </article>
+
+          <article class="spec-card">
+            <div class="spec-key">Campaign clock</div>
+            <p class="spec-val">7-day Pump Week with a public stream and reach target.</p>
+          </article>
+
+          <article class="spec-card">
+            <div class="spec-key">Proof</div>
+            <p class="spec-val">Spend, votes and results published on-chain and on the site.</p>
+          </article>
+
+          <article class="spec-card">
+            <div class="spec-key">Sunset</div>
+            <p class="spec-val">After the cycle the coin stays a collectible and archive vote token.</p>
+          </article>
+
+          <article class="spec-card spec-card-accent">
+            <div class="spec-key">Fund</div>
+            <p class="spec-val">Catalogue royalties pay for marketing, content, production and live shows for the winning artist.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: THE MEME ENGINE + INTERACTIVE STUDIO -->
+    <section class="section" id="meme-engine">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">BUILT TO SPREAD FROM DAY ONE</span>
+          <h2 class="section-title">THE MEME ENGINE</h2>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-icon">🎨</div>
+            <h3>MEME KIT</h3>
+            <p>Cover art, stickers, GIFs, 15-second clips ready on day one.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon">📣</div>
+            <h3>CHANT</h3>
+            <p>Each coin ships a one-line chant built from the song.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon">🏆</div>
+            <h3>LEADERBOARD</h3>
+            <p>Live board of tracks, crowds and Pump Week targets.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon">⚡</div>
+            <h3>SCOUT BADGES</h3>
+            <p>Public credit for finding tracks that take off.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon">🎛️</div>
+            <h3>ARTIST DROPS</h3>
+            <p>Winning artists release stems, remix contests and live dates.</p>
+          </article>
+          <article class="pillar-card">
+            <div class="pillar-icon">🔥</div>
+            <h3>SEASON FINALE</h3>
+            <p>Top tracks face off in a community-voted showdown.</p>
+          </article>
+        </div>
+
+        <!-- Interactive Scout Nomination & Meme Kit Studio -->
+        <div class="studio-wrap" id="studio">
+          <div class="studio-head">
+            <div>
+              <span class="section-kicker">INTERACTIVE BUILDER</span>
+              <h3 class="studio-title">SCOUT NOMINATION &amp; MEME KIT STUDIO</h3>
+            </div>
+            <div class="coin-pill-preview">
+              <span class="coin-ticker" id="studioTickerBadge">$TRACKNAME</span>
+              <span class="coin-supply">1,000,000,000 FIXED</span>
+            </div>
+          </div>
+
+          <div class="studio-grid">
+            <form class="studio-form" id="studioForm" novalidate>
+              <div class="field">
+                <label for="trackTitleInput">Track Title</label>
+                <input type="text" id="trackTitleInput" maxlength="36" placeholder="e.g. Midnight Siren" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <label for="artistNameInput">Indie Artist</label>
+                <input type="text" id="artistNameInput" maxlength="36" placeholder="e.g. Luna &amp; The Wires" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <label for="chantInput">One-Line Chant (optional)</label>
+                <input type="text" id="chantInput" maxlength="72" placeholder="e.g. TURN IT UP TIL THE WALLS SHAKE" autocomplete="off">
+              </div>
+
+              <div class="field">
+                <span class="field-label">Cover Art Neon Palette</span>
+                <div class="palette-picker" role="radiogroup" aria-label="Neon palette">
+                  <button type="button" class="palette-btn active" data-palette="lime">Cyber Lime</button>
+                  <button type="button" class="palette-btn" data-palette="magenta">Rave Magenta</button>
+                  <button type="button" class="palette-btn" data-palette="violet">Ultraviolet</button>
+                </div>
+              </div>
+
+              <div class="studio-actions">
+                <button type="submit" class="btn btn-primary">
+                  + NOMINATE TO LEADERBOARD
+                </button>
+                <button type="button" class="btn btn-outline" id="downloadMemeBtn">
+                  ↓ DOWNLOAD PNG MEME CARD
+                </button>
+                <button type="button" class="btn btn-ghost" id="copyStudioChantBtn">
+                  COPY CHANT
+                </button>
+              </div>
+              <p class="studio-status" id="studioStatus" role="status" aria-live="polite"></p>
+            </form>
+
+            <div class="studio-preview">
+              <canvas id="memeCanvas" width="720" height="720" aria-label="Live generated coin cover art and meme card"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLOSING ANTHEM -->
+    <section class="anthem-section">
+      <div class="container anthem-inner">
+        <p class="anthem-sub">FANS CHOOSE. INDIE WINS.</p>
+        <h2 class="anthem-title">PUMP UP THE MUSIC.</h2>
+        <div class="anthem-actions">
+          <a href="#leaderboard" class="btn btn-primary btn-lg">VOTE ON PUMP WEEK</a>
+          <a href="#studio" class="btn btn-outline btn-lg">MINT A MEME KIT</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-text">PUMP<span class="accent-lime">STREAMS</span>.COM</span>
+        <span class="footer-note">Design concept, illustrative parameters. No royalty share. No buyback. No promise of price or return.</span>
+      </div>
+      <div class="footer-right">
+        <div class="footer-links">
+          <a href="#loop">The Loop</a>
+          <a href="#leaderboard">Leaderboard</a>
+          <a href="#coin-spec">Token Spec</a>
+          <a href="#studio">Scout Studio</a>
+        </div>
+        <div class="visitor-counter" aria-label="Site visitor count">
+          Visits: <strong id="visitCount">1</strong>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
