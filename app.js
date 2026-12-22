@@ -296,7 +296,7 @@
       navAudioBtn.classList.toggle("playing", activePlay);
       navAudioBtn.setAttribute("aria-pressed", String(activePlay));
     }
-    if (navAudioLabel) navAudioLabel.textContent = activePlay ? "PUMPING" : "PUMP AUDIO";
+    if (navAudioLabel) navAudioLabel.textContent = activePlay ? "LIVE" : "PUMP";
     if (deckStatusBadge) deckStatusBadge.classList.toggle("active", activePlay || waitingForUnlock);
     if (deckStatusText) {
       deckStatusText.textContent = activePlay

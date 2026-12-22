@@ -2088,3 +2088,59 @@ button, input {
     gap: 5px;
   }
 }
+
+
+/* =========================================================
+   V5 MOBILE POLISH: LIFT UNLOCK BAR + 50% NARROWER TOP PUMP BTN
+   ========================================================= */
+.music-bar {
+  padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+}
+
+.unlock-pill {
+  bottom: calc(100% + 26px);
+}
+
+.btn-audio-nav {
+  padding: 6px 11px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  gap: 5px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .site-header .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .btn-audio-nav {
+    padding: 5px 9px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    gap: 4px;
+    border-radius: 10px;
+  }
+  .btn-audio-nav .eq-mini {
+    transform: scale(0.85);
+  }
+  .music-bar {
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 0px));
+  }
+  .unlock-pill {
+    bottom: calc(100% + 26px);
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .btn-audio-nav {
+    padding: 4px 8px;
+    font-size: 9.5px;
+    gap: 4px;
+  }
+}
