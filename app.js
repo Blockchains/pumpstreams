@@ -1,17 +1,51 @@
 (() => {
   "use strict";
 
-  // 1. NEVER-RESETTING VISITOR COUNTER (localStorage, no database)
-  const VISIT_KEY = "pumpstreams_visits_v1";
+  // 1. NEVER-RESETTING SHARED VISITOR COUNTER (Abacus, same as billboardslots.com)
+  const VISIT_MAX_KEY = "pumpstreams_visit_max";
+  const VISIT_COUNTED_KEY = "pumpstreams_visit_counted";
+  const VISIT_TIMEOUT_MS = 3500;
   const visitEl = document.getElementById("visitCount");
-  try {
-    const prev = parseInt(localStorage.getItem(VISIT_KEY) || "0", 10);
-    const next = (Number.isFinite(prev) && prev > 0 ? prev : 0) + 1;
-    localStorage.setItem(VISIT_KEY, String(next));
-    if (visitEl) visitEl.textContent = next.toLocaleString();
-  } catch {
-    if (visitEl) visitEl.textContent = "1";
+
+  function readStoredCount(k) {
+    try { const n = Number(localStorage.getItem(k)); return Number.isFinite(n) && n > 0 ? n : 0; } catch { return 0; }
   }
+  function writeStoredCount(k, n) {
+    try { localStorage.setItem(k, String(n)); } catch { /* storage unavailable */ }
+  }
+
+  async function fetchAbacus(url) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), VISIT_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal, cache: "no-store" });
+      if (!res.ok) throw new Error("counter unavailable");
+      const value = (await res.json()).value;
+      if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw new Error("counter unavailable");
+      return value;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  (async () => {
+    let counted = false;
+    try { counted = sessionStorage.getItem(VISIT_COUNTED_KEY) === "1"; } catch { /* storage unavailable */ }
+    const action = counted ? "get" : "hit";
+    let value = null;
+    try {
+      value = await fetchAbacus("https://abacus.jasoncameron.dev/" + action + "/pumpstreams.com/homepage");
+    } catch {
+      // Offline fallback: last known shared count (never lower than what this browser has seen)
+      value = readStoredCount(VISIT_MAX_KEY);
+    }
+    if (!counted) { try { sessionStorage.setItem(VISIT_COUNTED_KEY, "1"); } catch { /* storage unavailable */ } }
+    const shown = Math.max(value || 0, readStoredCount(VISIT_MAX_KEY));
+    if (shown > 0) {
+      writeStoredCount(VISIT_MAX_KEY, shown);
+      if (visitEl) visitEl.textContent = shown.toLocaleString();
+    }
+  })();
 
   // 2. TOAST HELPER
   const toastEl = document.getElementById("toast");
